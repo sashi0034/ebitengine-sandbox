@@ -79,7 +79,7 @@ func drawHero(screen *ebiten.Image, tick int) {
 func drawReloadCard(screen *ebiten.Image, startedAt string) {
 	drawRect(screen, 52, 245, 410, 166, color.RGBA{0x14, 0x1C, 0x2E, 0xFF})
 	drawRect(screen, 52, 245, 410, 5, accentColor)
-	drawLabel(screen, "air watches: demos/live-reload/*.go", 78, 292, color.RGBA{0xE8, 0xEC, 0xF8, 0xFF})
+	drawLabel(screen, "air watches: sanbox/live-reload/*.go", 78, 292, color.RGBA{0xE8, 0xEC, 0xF8, 0xFF})
 	drawLabel(screen, "Try changing moodText or accentColor in main.go.", 78, 324, color.RGBA{0xAF, 0xBB, 0xD8, 0xFF})
 	drawLabel(screen, fmt.Sprintf("process started at: %s", startedAt), 78, 356, accentColor)
 	drawLabel(screen, "Esc / Q: quit", 78, 388, color.RGBA{0x7E, 0x8A, 0xA8, 0xFF})
@@ -117,7 +117,7 @@ func drawGrid(screen *ebiten.Image, tick int) {
 
 func drawFooter(screen *ebiten.Image) {
 	drawLabel(screen, "Run: air -c .air.toml", 52, 490, color.RGBA{0x7E, 0x8A, 0xA8, 0xFF})
-	drawLabel(screen, "Without air: go run ./demos/live-reload", 52, 512, color.RGBA{0x7E, 0x8A, 0xA8, 0xFF})
+	drawLabel(screen, "Without air: go run ./sanbox/live-reload", 52, 512, color.RGBA{0x7E, 0x8A, 0xA8, 0xFF})
 }
 
 func drawRect(screen *ebiten.Image, x, y, w, h float64, c color.Color) {

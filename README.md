@@ -1,19 +1,19 @@
 # Ebitengine Sandbox
 
-Ebitengineの デモ置き場です。各デモは `demos/` 配下に分けています。
+Ebitengineの デモ置き場です。各デモは `sanbox/` 配下に分けています。
 
 ## デモ一覧
 
-- `demos/material-icons`: Material Design Icons の TTF を読み込み、アイコンフォントを描画するデモ
-- `demos/goroutine-tasks`: goroutineで進むタスクをEbitengineの`Update`で回収し、キュー、同時実行数、キャンセルを制御するデモ
-- `demos/live-reload`: `air` で Go ソース変更を検知し、Ebitengine アプリを再ビルド・再起動するデモ
+- `sanbox/material-icons`: Material Design Icons の TTF を読み込み、アイコンフォントを描画するデモ
+- `sanbox/goroutine-tasks`: goroutineで進むタスクをEbitengineの`Update`で回収し、キュー、同時実行数、キャンセルを制御するデモ
+- `sanbox/live-reload`: `air` で Go ソース変更を検知し、Ebitengine アプリを再ビルド・再起動するデモ
 
 ## 起動
 
 ```sh
-go run ./demos/material-icons
-go run ./demos/goroutine-tasks
-go run ./demos/live-reload
+go run ./sanbox/material-icons
+go run ./sanbox/goroutine-tasks
+go run ./sanbox/live-reload
 ```
 
 ## airでライブリロード
@@ -25,7 +25,7 @@ go install github.com/air-verse/air@latest
 air -c .air.toml
 ```
 
-`demos/live-reload/main.go` の `moodText` や `accentColor` を変更すると、`air` が再ビルドして Ebitengine のウィンドウを再起動します。
+`sanbox/live-reload/main.go` の `moodText` や `accentColor` を変更すると、`air` が再ビルドして Ebitengine のウィンドウを再起動します。
 
 Ebitengine はプロセス内ホットスワップではなくアプリ再起動になるため、リロード時にウィンドウはいったん閉じて開き直します。
 
@@ -39,7 +39,7 @@ Ebitengine はプロセス内ホットスワップではなくアプリ再起動
 
 ## Material Iconsデモでやっていること
 
-- `demos/material-icons/assets/materialdesignicons-webfont.ttf` を `go:embed` で埋め込む
+- `sanbox/material-icons/assets/materialdesignicons-webfont.ttf` を `go:embed` で埋め込む
 - 埋め込んだTTFを `opentype.Parse` で読み込む
 - アイコンをUnicode文字として `text.Draw` で直接描画する
 - `"\U000F02DC \U000F02D1"` のように文字列リテラルへコードポイントを直接埋め込んで描画する
@@ -49,9 +49,9 @@ Ebitengine はプロセス内ホットスワップではなくアプリ再起動
 
 ## フォントとCSSについて
 
-描画だけなら `demos/material-icons/assets/materialdesignicons-webfont.ttf` だけで足ります。
+描画だけなら `sanbox/material-icons/assets/materialdesignicons-webfont.ttf` だけで足ります。
 
-ただし、アイコン名から Unicode コードポイントを調べるには `demos/material-icons/assets/materialdesignicons.css` が必要です。たとえばCSSには次のような対応が入っています。
+ただし、アイコン名から Unicode コードポイントを調べるには `sanbox/material-icons/assets/materialdesignicons.css` が必要です。たとえばCSSには次のような対応が入っています。
 
 ```css
 .mdi-home::before {

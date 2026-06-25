@@ -2,11 +2,11 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-cmd = "go build -o ./tmp/live-reload.exe ./demos/live-reload"
+cmd = "go build -o ./tmp/live-reload.exe ./sanbox/live-reload"
 bin = "./tmp/live-reload.exe"
 delay = 200
 exclude_dir = [".git", "tmp", "vendor"]
-include_dir = ["demos/live-reload"]
+include_dir = ["sanbox/live-reload"]
 include_ext = ["go"]
 kill_delay = "500ms"
 send_interrupt = true
