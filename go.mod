@@ -4,6 +4,7 @@ go 1.22.0
 
 require (
 	github.com/hajimehoshi/ebiten/v2 v2.8.6
+	github.com/pelletier/go-toml/v2 v2.4.2
 	golang.org/x/image v0.22.0
 )
 

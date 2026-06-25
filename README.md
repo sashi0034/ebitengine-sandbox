@@ -7,6 +7,7 @@ Ebitengineの デモ置き場です。各デモは `sanbox/` 配下に分けて�
 - `sanbox/material-icons`: Material Design Icons の TTF を読み込み、アイコンフォントを描画するデモ
 - `sanbox/goroutine-tasks`: goroutineで進むタスクをEbitengineの`Update`で回収し、キュー、同時実行数、キャンセルを制御するデモ
 - `sanbox/live-reload`: `air` で Go ソース変更を検知し、Ebitengine アプリを再ビルド・再起動するデモ
+- `sanbox/toml-hot-reload`: TOMLファイルでゲーム用パラメータを定義し、実行中にホットリロードするデモ
 
 ## 起動
 
@@ -14,7 +15,23 @@ Ebitengineの デモ置き場です。各デモは `sanbox/` 配下に分けて�
 go run ./sanbox/material-icons
 go run ./sanbox/goroutine-tasks
 go run ./sanbox/live-reload
+go run ./sanbox/toml-hot-reload
 ```
+
+## TOMLホットリロードデモ
+
+`sanbox/toml-hot-reload/game.toml` を編集すると、アプリを再起動せずに次のようなゲーム用パラメータが反映されます。
+
+- `player.speed`, `player.radius`, `player.color`
+- `bullet.speed`, `bullet.cooldown_ms`, `bullet.radius`, `bullet.color`
+- `enemy.count`, `enemy.speed`, `enemy.radius`, `enemy.color`
+- `world.background`, `world.grid_color`
+
+```sh
+go run ./sanbox/toml-hot-reload
+```
+
+起動中に `enemy.count` や `bullet.cooldown_ms`、各 `color` を変えると、画面内の敵数、弾の発射間隔、色がそのまま変わります。TOMLが壊れている間は直前の有効な設定で動き続け、画面下にエラーを表示します。
 
 ## airでライブリロード
 

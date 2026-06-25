@@ -1,0 +1,20 @@
+[player]
+speed = 240
+radius = 18
+color = "#62D2FF"
+
+[bullet]
+speed = 520
+cooldown_ms = 180
+radius = 5
+color = "#FFD166"
+
+[enemy]
+count = 12
+speed = 82
+radius = 14
+color = "#FF6B8A"
+
+[world]
+background = "#0B1020"
+grid_color = "#22304D"
