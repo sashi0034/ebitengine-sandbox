@@ -11,6 +11,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"golang.org/x/image/font/basicfont"
+	"golang.org/x/image/font/gofont/goregular"
 )
 
 const (
@@ -47,6 +48,7 @@ type Game struct {
 	iconFace48 text.Face
 	iconFace72 text.Face
 	iconFace96 text.Face
+	mixedFace  text.Face
 	iconImages map[string]*ebiten.Image
 	tick       int
 }
@@ -81,10 +83,15 @@ func newGame(iconFont *text.GoTextFaceSource) (*Game, error) {
 	face48 := newIconFace(iconFont, 48)
 	face72 := newIconFace(iconFont, 72)
 	face96 := newIconFace(iconFont, 96)
+	mixedFace, err := newMixedFace(iconFont)
+	if err != nil {
+		return nil, err
+	}
 	g := &Game{
 		iconFace48: face48,
 		iconFace72: face72,
 		iconFace96: face96,
+		mixedFace:  mixedFace,
 		iconImages: map[string]*ebiten.Image{},
 	}
 
@@ -100,6 +107,28 @@ func newIconFace(iconFont *text.GoTextFaceSource, size float64) text.Face {
 		Source: iconFont,
 		Size:   size,
 	}
+}
+
+func newMixedFace(iconFont *text.GoTextFaceSource) (text.Face, error) {
+	normalSource, err := text.NewGoTextFaceSource(bytes.NewReader(goregular.TTF))
+	if err != nil {
+		return nil, fmt.Errorf("parse Go regular font: %w", err)
+	}
+
+	normalFace := &text.GoTextFace{
+		Source: normalSource,
+		Size:   22,
+	}
+	iconFallbackFace := &text.GoTextFace{
+		Source: iconFont,
+		Size:   34,
+	}
+
+	f, err := text.NewMultiFace(normalFace, iconFallbackFace)
+	if err != nil {
+		return nil, fmt.Errorf("create mixed font face: %w", err)
+	}
+	return f, nil
 }
 
 func renderIconImage(r rune, face text.Face, size int) *ebiten.Image {
@@ -122,7 +151,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	drawLabel(screen, "2) render font glyphs into ebiten.Image, then transform/tint", 42, 290, color.RGBA{0xA8, 0xAF, 0xCA, 0xFF})
 	g.drawImageExperiments(screen)
 
-	drawLabel(screen, "The TTF is enough for drawing. The CSS is the name -> codepoint map.", 42, 668, color.RGBA{0x9D, 0xA3, 0xB9, 0xFF})
+	drawLabel(screen, "The TTF is enough for drawing. The CSS is the name -> codepoint map.", 42, 700, color.RGBA{0x9D, 0xA3, 0xB9, 0xFF})
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
@@ -177,15 +206,9 @@ func (g *Game) drawImageExperiments(screen *ebiten.Image) {
 }
 
 func (g *Game) drawEmbeddedCodepointDemo(screen *ebiten.Image) {
-	drawLabel(screen, `3) Go source literal: "\U000F02DC \U000F02D1 \U000F04CE"`, 42, 574, color.RGBA{0x9D, 0xA3, 0xB9, 0xFF})
-	drawLabel(screen, "rendered with the icon font:", 68, 612, color.RGBA{0xC3, 0xC8, 0xDD, 0xFF})
-	drawText(screen, "\U000F02DC \U000F02D1 \U000F04CE \U000F075A", g.iconFace72, 68, 630, color.RGBA{0xFF, 0xF0, 0x7A, 0xFF})
-
-	label := "mixed safely: Home "
-	x, y := 425, 630
-	drawLabel(screen, label, x, y, color.RGBA{0xC3, 0xC8, 0xDD, 0xFF})
-	textWidth := int(math.Ceil(text.Advance(label, labelFace)))
-	drawText(screen, "\U000F02DC", g.iconFace48, x+textWidth+8, y-18, color.RGBA{0x6E, 0xE7, 0xB7, 0xFF})
+	drawLabel(screen, `3) MultiFace fallback: normal font + icon font`, 42, 574, color.RGBA{0x9D, 0xA3, 0xB9, 0xFF})
+	drawText(screen, "Home \U000F02DC  Heart \U000F02D1  Star \U000F04CE  Music \U000F075A", g.mixedFace, 68, 604, color.RGBA{0xEE, 0xF1, 0xFF, 0xFF})
+	drawLabel(screen, `source string: "Home \U000F02DC  Heart \U000F02D1  Star \U000F04CE"`, 68, 654, color.RGBA{0xC3, 0xC8, 0xDD, 0xFF})
 }
 
 func (g *Game) drawTintedIcon(screen *ebiten.Image, name string, x, y, scale, rotation float64, tint color.RGBA, label string) {

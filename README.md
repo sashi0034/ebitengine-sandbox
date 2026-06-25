@@ -43,6 +43,7 @@ Ebitengine はプロセス内ホットスワップではなくアプリ再起動
 - 埋め込んだTTFを `opentype.Parse` で読み込む
 - アイコンをUnicode文字として `text.Draw` で直接描画する
 - `"\U000F02DC \U000F02D1"` のように文字列リテラルへコードポイントを直接埋め込んで描画する
+- `text.NewMultiFace` で通常フォントにないコードポイントをアイコンフォントへフォールバックする
 - フォントから一度 `ebiten.Image` を作る
 - 作った画像を `DrawImage` で拡大、回転、半透明、色変更して描画する
 
@@ -67,5 +68,15 @@ text.Draw(screen, "\U000F02DC \U000F02D1 \U000F04CE", iconFace, x, y, color.Whit
 ```
 
 通常テキストとアイコンを混ぜる場合は、通常テキスト用フォントとアイコン用フォントを分けて描くのが安全です。
+
+`text/v2` の `text.NewMultiFace` を使うと、1つの文字列を描画しながら通常フォントにない文字だけアイコンフォントへフォールバックできます。
+
+```go
+normalFace := &text.GoTextFace{Source: normalSource, Size: 22}
+iconFace := &text.GoTextFace{Source: iconSource, Size: 34}
+mixedFace, err := text.NewMultiFace(normalFace, iconFace)
+
+text.Draw(screen, "Home \U000F02DC  Star \U000F04CE", mixedFace, op)
+```
 
 Web 用の `.woff`、`.woff2`、`.eot` はこの Ebitengine デモでは不要です。
