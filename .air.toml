@@ -1,0 +1,26 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -o ./tmp/live-reload.exe ./demos/live-reload"
+bin = "./tmp/live-reload.exe"
+delay = 200
+exclude_dir = [".git", "tmp", "vendor"]
+include_dir = ["demos/live-reload"]
+include_ext = ["go"]
+kill_delay = "500ms"
+send_interrupt = true
+stop_on_error = true
+
+[color]
+app = "cyan"
+build = "yellow"
+main = "magenta"
+runner = "green"
+watcher = "blue"
+
+[log]
+time = false
+
+[misc]
+clean_on_exit = true

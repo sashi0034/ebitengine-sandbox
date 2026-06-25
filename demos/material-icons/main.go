@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	_ "embed"
 	"fmt"
 	"image/color"
@@ -8,10 +9,8 @@ import (
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/text"
-	"golang.org/x/image/font"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"golang.org/x/image/font/basicfont"
-	"golang.org/x/image/font/opentype"
 )
 
 const (
@@ -42,10 +41,12 @@ var icons = []iconSpec{
 	{Name: "account", Rune: '\U000F0009', Color: color.RGBA{0x56, 0xCC, 0xF2, 0xFF}},
 }
 
+var labelFace = text.NewGoXFace(basicfont.Face7x13)
+
 type Game struct {
-	iconFace48 font.Face
-	iconFace72 font.Face
-	iconFace96 font.Face
+	iconFace48 text.Face
+	iconFace72 text.Face
+	iconFace96 text.Face
 	iconImages map[string]*ebiten.Image
 	tick       int
 }
@@ -68,28 +69,18 @@ func main() {
 	}
 }
 
-func loadIconFont() (*opentype.Font, error) {
-	f, err := opentype.Parse(iconFontBytes)
+func loadIconFont() (*text.GoTextFaceSource, error) {
+	f, err := text.NewGoTextFaceSource(bytes.NewReader(iconFontBytes))
 	if err != nil {
 		return nil, fmt.Errorf("parse embedded Material Design Icons font: %w", err)
 	}
 	return f, nil
 }
 
-func newGame(iconFont *opentype.Font) (*Game, error) {
-	face48, err := newIconFace(iconFont, 48)
-	if err != nil {
-		return nil, err
-	}
-	face72, err := newIconFace(iconFont, 72)
-	if err != nil {
-		return nil, err
-	}
-	face96, err := newIconFace(iconFont, 96)
-	if err != nil {
-		return nil, err
-	}
-
+func newGame(iconFont *text.GoTextFaceSource) (*Game, error) {
+	face48 := newIconFace(iconFont, 48)
+	face72 := newIconFace(iconFont, 72)
+	face96 := newIconFace(iconFont, 96)
 	g := &Game{
 		iconFace48: face48,
 		iconFace72: face72,
@@ -104,17 +95,16 @@ func newGame(iconFont *opentype.Font) (*Game, error) {
 	return g, nil
 }
 
-func newIconFace(iconFont *opentype.Font, size float64) (font.Face, error) {
-	return opentype.NewFace(iconFont, &opentype.FaceOptions{
-		Size:    size,
-		DPI:     72,
-		Hinting: font.HintingFull,
-	})
+func newIconFace(iconFont *text.GoTextFaceSource, size float64) text.Face {
+	return &text.GoTextFace{
+		Source: iconFont,
+		Size:   size,
+	}
 }
 
-func renderIconImage(r rune, face font.Face, size int) *ebiten.Image {
+func renderIconImage(r rune, face text.Face, size int) *ebiten.Image {
 	img := ebiten.NewImage(size, size)
-	text.Draw(img, string(r), face, 16, 96, color.White)
+	drawText(img, string(r), face, 16, 16, color.White)
 	return img
 }
 
@@ -155,10 +145,10 @@ func drawBackground(screen *ebiten.Image) {
 func (g *Game) drawIconTextRow(screen *ebiten.Image) {
 	for i, spec := range icons {
 		x := 52 + i*92
-		y := 175
+		y := 138
 
 		drawCard(screen, float64(x-18), 126, 72, 96, color.RGBA{0x19, 0x1E, 0x33, 0xFF})
-		text.Draw(screen, string(spec.Rune), g.iconFace48, x, y, spec.Color)
+		drawText(screen, string(spec.Rune), g.iconFace48, x, y, spec.Color)
 		drawLabel(screen, spec.Name, x-8, 210, color.RGBA{0xC3, 0xC8, 0xDD, 0xFF})
 	}
 }
@@ -183,10 +173,19 @@ func (g *Game) drawImageExperiments(screen *ebiten.Image) {
 	}
 	drawLabel(screen, "same glyph image, many colors", 780, 515, color.RGBA{0xC3, 0xC8, 0xDD, 0xFF})
 
-	drawLabel(screen, "text.Draw", 103, 584, color.RGBA{0x9D, 0xA3, 0xB9, 0xFF})
-	text.Draw(screen, string('\U000F0599'), g.iconFace72, 125, 645, color.RGBA{0xFF, 0xF0, 0x7A, 0xFF})
-	drawLabel(screen, "DrawImage", 268, 584, color.RGBA{0x9D, 0xA3, 0xB9, 0xFF})
-	g.drawIconImage(screen, "sunny", 303, 617, 0.86, 0, color.RGBA{0x86, 0xEF, 0xAC, 0xFF})
+	g.drawEmbeddedCodepointDemo(screen)
+}
+
+func (g *Game) drawEmbeddedCodepointDemo(screen *ebiten.Image) {
+	drawLabel(screen, `3) Go source literal: "\U000F02DC \U000F02D1 \U000F04CE"`, 42, 574, color.RGBA{0x9D, 0xA3, 0xB9, 0xFF})
+	drawLabel(screen, "rendered with the icon font:", 68, 612, color.RGBA{0xC3, 0xC8, 0xDD, 0xFF})
+	drawText(screen, "\U000F02DC \U000F02D1 \U000F04CE \U000F075A", g.iconFace72, 68, 630, color.RGBA{0xFF, 0xF0, 0x7A, 0xFF})
+
+	label := "mixed safely: Home "
+	x, y := 425, 630
+	drawLabel(screen, label, x, y, color.RGBA{0xC3, 0xC8, 0xDD, 0xFF})
+	textWidth := int(math.Ceil(text.Advance(label, labelFace)))
+	drawText(screen, "\U000F02DC", g.iconFace48, x+textWidth+8, y-18, color.RGBA{0x6E, 0xE7, 0xB7, 0xFF})
 }
 
 func (g *Game) drawTintedIcon(screen *ebiten.Image, name string, x, y, scale, rotation float64, tint color.RGBA, label string) {
@@ -220,5 +219,12 @@ func drawCard(screen *ebiten.Image, x, y, w, h float64, c color.Color) {
 }
 
 func drawLabel(screen *ebiten.Image, s string, x, y int, c color.Color) {
-	text.Draw(screen, s, basicfont.Face7x13, x, y, c)
+	drawText(screen, s, labelFace, x, y-13, c)
+}
+
+func drawText(dst *ebiten.Image, s string, face text.Face, x, y int, c color.Color) {
+	op := &text.DrawOptions{}
+	op.GeoM.Translate(float64(x), float64(y))
+	op.ColorScale.ScaleWithColor(c)
+	text.Draw(dst, s, face, op)
 }

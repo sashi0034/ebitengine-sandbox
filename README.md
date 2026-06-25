@@ -5,18 +5,44 @@ Ebitengineの デモ置き場です。各デモは `demos/` 配下に分けて�
 ## デモ一覧
 
 - `demos/material-icons`: Material Design Icons の TTF を読み込み、アイコンフォントを描画するデモ
+- `demos/goroutine-tasks`: goroutineで進むタスクをEbitengineの`Update`で回収し、キュー、同時実行数、キャンセルを制御するデモ
+- `demos/live-reload`: `air` で Go ソース変更を検知し、Ebitengine アプリを再ビルド・再起動するデモ
 
 ## 起動
 
 ```sh
 go run ./demos/material-icons
+go run ./demos/goroutine-tasks
+go run ./demos/live-reload
 ```
+
+## airでライブリロード
+
+`air` を入れてから、リポジトリルートで起動します。
+
+```sh
+go install github.com/air-verse/air@latest
+air -c .air.toml
+```
+
+`demos/live-reload/main.go` の `moodText` や `accentColor` を変更すると、`air` が再ビルドして Ebitengine のウィンドウを再起動します。
+
+Ebitengine はプロセス内ホットスワップではなくアプリ再起動になるため、リロード時にウィンドウはいったん閉じて開き直します。
+
+## Goroutine Tasksデモの操作
+
+- `Space`: タスクを1つ追加
+- `Enter`: タスクを4つ追加
+- `C`: 実行中の最新タスクをキャンセル
+- `R`: リセット
+- `Up` / `Down`: 同時実行数を変更
 
 ## Material Iconsデモでやっていること
 
 - `demos/material-icons/assets/materialdesignicons-webfont.ttf` を `go:embed` で埋め込む
 - 埋め込んだTTFを `opentype.Parse` で読み込む
 - アイコンをUnicode文字として `text.Draw` で直接描画する
+- `"\U000F02DC \U000F02D1"` のように文字列リテラルへコードポイントを直接埋め込んで描画する
 - フォントから一度 `ebiten.Image` を作る
 - 作った画像を `DrawImage` で拡大、回転、半透明、色変更して描画する
 
@@ -33,5 +59,13 @@ go run ./demos/material-icons
 ```
 
 Go 側ではこの値を `\U000F02DC` のような rune として使っています。
+
+文字列に直接埋め込む場合は次のように書けます。
+
+```go
+text.Draw(screen, "\U000F02DC \U000F02D1 \U000F04CE", iconFace, x, y, color.White)
+```
+
+通常テキストとアイコンを混ぜる場合は、通常テキスト用フォントとアイコン用フォントを分けて描くのが安全です。
 
 Web 用の `.woff`、`.woff2`、`.eot` はこの Ebitengine デモでは不要です。
