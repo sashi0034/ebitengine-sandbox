@@ -5,6 +5,7 @@ Ebitengineの デモ置き場です。各デモは `sanbox/` 配下に分けて�
 ## デモ一覧
 
 - `sanbox/material-icons`: Material Design Icons の TTF を読み込み、アイコンフォントを描画するデモ
+- `sanbox/iter-message-window`: `iter.Pull` のコルーチンでゲームのメッセージウィンドウを進めるデモ
 - `sanbox/goroutine-tasks`: goroutineで進むタスクをEbitengineの`Update`で回収し、キュー、同時実行数、キャンセルを制御するデモ
 - `sanbox/live-reload`: `air` で Go ソース変更を検知し、Ebitengine アプリを再ビルド・再起動するデモ
 - `sanbox/toml-hot-reload`: TOMLファイルでゲーム用パラメータを定義し、実行中にホットリロードするデモ
@@ -13,10 +14,27 @@ Ebitengineの デモ置き場です。各デモは `sanbox/` 配下に分けて�
 
 ```sh
 go run ./sanbox/material-icons
+go run ./sanbox/iter-message-window
 go run ./sanbox/goroutine-tasks
 go run ./sanbox/live-reload
 go run ./sanbox/toml-hot-reload
 ```
+
+## iterコルーチンのメッセージウィンドウデモ
+
+`iter.Seq[struct{}]` を台本として書き、`iter.Pull` で作った `next()` を Ebitengine の `Update` から1フレームずつ呼び出します。
+コルーチンは戻り値を使わず、`Game` が持つメッセージ状態を書き換えてから `yield(struct{}{})` で一時停止します。
+台詞のタイプライター表示、クリック待ち、短い間のような演出を、状態機械を大きくせずに上から下へ読める処理として書くデモです。
+標準ライブラリの `iter` を使うため Go 1.23 以降が必要です。
+
+```sh
+go run ./sanbox/iter-message-window
+```
+
+- `Space` / `Enter`: 台詞送り。表示中なら待ち位置までスキップ
+- `A`: オート送りの切り替え
+- `R`: 最初から再生
+- `Esc` / `Q`: 終了
 
 ## TOMLホットリロードデモ
 
