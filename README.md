@@ -64,6 +64,13 @@ air -c .air.toml
 
 Ebitengine はプロセス内ホットスワップではなくアプリ再起動になるため、リロード時にウィンドウはいったん閉じて開き直します。
 
+### air中 に VS Codeでデバッグ
+
+このリポジトリの `.air.toml` は `dlv exec` でアプリを起動するようにしてあります。
+`air -c .air.toml` を起動したあと、VS Code の Run and Debug で `Attach to Air/Delve (live-reload)` を選ぶと、`sanbox/live-reload/main.go` に置いたブレークポイントで停止できます。
+
+コードを保存して `air` が再起動したあとは、VS Code のデバッグ接続も切れるため、同じ構成で再度 Attach してください。
+
 ## Goroutine Tasksデモの操作
 
 - `Space`: タスクを1つ追加

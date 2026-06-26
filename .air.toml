@@ -2,8 +2,8 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-cmd = "go build -o ./tmp/live-reload.exe ./sanbox/live-reload"
-bin = "./tmp/live-reload.exe"
+cmd = "cmd.exe /c scripts\\build-live-reload-debug.bat"
+entrypoint = ["dlv", "exec", "./tmp/live-reload.exe", "--headless", "--listen=127.0.0.1:2345", "--api-version=2", "--accept-multiclient", "--continue"]
 delay = 200
 exclude_dir = [".git", "tmp", "vendor"]
 include_dir = ["sanbox/live-reload"]
